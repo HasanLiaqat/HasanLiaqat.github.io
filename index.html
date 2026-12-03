@@ -42,6 +42,7 @@ body {
 .container { max-width: 1040px; margin: 0 auto; padding: 0 2rem; }
 .mono { font-family: var(--font-mono); }
 a { color: inherit; text-decoration: none; }
+a:focus-visible, .nav-mobile-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Nav */
 nav {
@@ -338,11 +339,23 @@ section { position: relative; }
   transition: border-color var(--transition), transform var(--transition);
 }
 .project-card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
+.project-card.featured { border-color: var(--border-hi); grid-column: 1 / -1; }
+.project-badge {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid var(--border-hi);
+  padding: 0.2rem 0.6rem;
+  border-radius: 100px;
+}
 .project-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
 .project-name { font-family: var(--font-display); font-weight: 600; font-size: 0.98rem; color: var(--white); line-height: 1.4; }
 .project-arrow { color: var(--text-3); font-size: 0.9rem; flex-shrink: 0; margin-top: 0.1rem; transition: color var(--transition), transform var(--transition); }
 .project-card:hover .project-arrow { color: var(--accent); transform: translate(2px,-2px); }
 .project-desc { font-size: 0.85rem; color: var(--text-2); line-height: 1.75; flex: 1; }
+.project-desc strong { color: var(--text); font-weight: 500; }
 .project-footer { display: flex; gap: 0.4rem; flex-wrap: wrap; padding-top: 0.6rem; border-top: 1px solid var(--border); }
 .project-tech { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-3); background: var(--bg-3); padding: 0.2rem 0.55rem; border-radius: 4px; }
 
@@ -411,7 +424,7 @@ footer { border-top: 1px solid var(--border); padding: 2.5rem 0; }
       <li><a href="#github">GitHub</a></li>
       <li><a href="#contact" class="nav-cta">Contact</a></li>
     </ul>
-    <div class="nav-mobile-toggle" id="nav-toggle" aria-label="Toggle menu">
+    <div class="nav-mobile-toggle" id="nav-toggle" role="button" tabindex="0" aria-label="Toggle menu">
       <span></span><span></span><span></span>
     </div>
   </div>
@@ -482,7 +495,7 @@ footer { border-top: 1px solid var(--border); padding: 2.5rem 0; }
             My approach is hands-on: I'd rather spin up a vulnerable VM and practice privilege escalation than just read about it. I believe <strong>ethical hackers make better defenders</strong>, and I'm working toward becoming one.
           </p>
           <p>
-            Currently sharpening my skills through TryHackMe, personal projects in C++ and Python, and studying real-world attack chains and remediation strategies.
+            Most recently, I led the attack-and-hardening phase of a team <strong>secure chat project</strong>: breaking a deliberately weak build with an ARP-spoofing man-in-the-middle and offline password cracking, then fixing it and re-testing. I'm also sharpening my skills through TryHackMe, personal projects in C++ and Python, and studying real-world attack chains and remediation strategies.
           </p>
         </div>
       </div>
@@ -501,14 +514,14 @@ footer { border-top: 1px solid var(--border); padding: 2.5rem 0; }
             <span class="interest-marker">02</span>
             <div class="interest-text">
               <div class="interest-title">Network &amp; Web Security</div>
-              <div class="interest-desc">SQLi, XSS, LFI/RFI, traffic analysis, and understanding the full web attack surface.</div>
+              <div class="interest-desc">SQLi, XSS, LFI/RFI, ARP spoofing, traffic analysis, and understanding the full attack surface.</div>
             </div>
           </div>
           <div class="interest-item">
             <span class="interest-marker">03</span>
             <div class="interest-text">
               <div class="interest-title">Cryptography</div>
-              <div class="interest-desc">RSA, Diffie-Hellman, XOR ciphers — implemented from scratch to understand the math.</div>
+              <div class="interest-desc">RSA, Diffie-Hellman, XOR ciphers — implemented from scratch, then attacked and hardened to see where the math fails in practice.</div>
             </div>
           </div>
           <div class="interest-item">
@@ -563,6 +576,10 @@ footer { border-top: 1px solid var(--border); padding: 2.5rem 0; }
           <span class="skill-tag">LFI / RFI</span>
           <span class="skill-tag">Priv Escalation</span>
           <span class="skill-tag">OSINT</span>
+          <span class="skill-tag">MITM / ARP Spoofing</span>
+          <span class="skill-tag">Hashcat</span>
+          <span class="skill-tag">Argon2id</span>
+          <span class="skill-tag">AES-GCM</span>
         </div>
       </div>
       <div class="skill-card reveal reveal-delay-3">
@@ -592,6 +609,23 @@ footer { border-top: 1px solid var(--border); padding: 2.5rem 0; }
       <a href="https://github.com/HasanLiaqat" target="_blank" rel="noopener" class="btn btn-ghost reveal">All repos ↗</a>
     </div>
     <div class="projects-grid">
+
+      <a href="https://github.com/HasanLiaqat/secure-chat-system" target="_blank" rel="noopener" class="project-card featured reveal">
+        <span class="project-badge">Team project · I led Phase D</span>
+        <div class="project-head">
+          <div class="project-name">Secure Chat System: Attack Simulation &amp; Hardening</div>
+          <span class="project-arrow">↗</span>
+        </div>
+        <p class="project-desc">A Python client-server chat built first as a deliberately weak baseline (p = 23 Diffie-Hellman, AES-CBC, salted SHA-256). I attacked it in an isolated VMware lab: <strong>recovered the DH exponents and AES key</strong>, ran an ARP-spoofing MITM captured in Wireshark, and <strong>cracked 3 of 3 password hashes</strong> offline with Hashcat. The hardened build adds DH Group 14 with RSA-PSS signatures, Argon2id and AES-256-GCM; re-tests showed an untrusted server key rejected, tampered ciphertext rejected, and password guessing slowed from about 5,087 H/s to a few H/s. Remaining limits (ARP spoofing, server-only authentication, weak passwords) are documented.</p>
+        <div class="project-footer">
+          <span class="project-tech">Python</span>
+          <span class="project-tech">Wireshark</span>
+          <span class="project-tech">Hashcat</span>
+          <span class="project-tech">Diffie-Hellman</span>
+          <span class="project-tech">Argon2id</span>
+          <span class="project-tech">AES-GCM</span>
+        </div>
+      </a>
 
       <a href="https://github.com/HasanLiaqat/penetration-testing-playbook" target="_blank" rel="noopener" class="project-card reveal">
         <div class="project-head">
@@ -691,7 +725,7 @@ footer { border-top: 1px solid var(--border); padding: 2.5rem 0; }
         <div class="github-handle">github.com/HasanLiaqat</div>
         <div class="github-bio">Cybersecurity student · C++ / Python · CTF player · FAST NUCES Islamabad</div>
         <div class="github-stats">
-          <div class="github-stat"><div class="github-stat-num">12</div><div class="github-stat-label">Repos</div></div>
+          <div class="github-stat"><div class="github-stat-num">13</div><div class="github-stat-label">Repos</div></div>
           <div class="github-stat"><div class="github-stat-num">TryHackMe</div><div class="github-stat-label">First Four</div></div>
           <div class="github-stat"><div class="github-stat-num">CTF</div><div class="github-stat-label">Focus</div></div>
         </div>
@@ -761,11 +795,14 @@ footer { border-top: 1px solid var(--border); padding: 2.5rem 0; }
 </footer>
 
 <script>
-document.getElementById('nav-toggle').addEventListener('click', () => {
-  document.getElementById('nav-links').classList.toggle('open');
+const navToggle = document.getElementById('nav-toggle');
+const navLinks = document.getElementById('nav-links');
+navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+navToggle.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navLinks.classList.toggle('open'); }
 });
 document.querySelectorAll('.nav-links a').forEach(a => {
-  a.addEventListener('click', () => document.getElementById('nav-links').classList.remove('open'));
+  a.addEventListener('click', () => navLinks.classList.remove('open'));
 });
 
 const reveals = document.querySelectorAll('.reveal');
